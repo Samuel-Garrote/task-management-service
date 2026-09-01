@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import Maven.taskmaster_api_8.app.port.in.CreateTaskUseCase;
-import Maven.taskmaster_api_8.app.port.in.DeleteTaskUseCase;
-import Maven.taskmaster_api_8.app.port.in.FindByProjectIdUseCase;
-import Maven.taskmaster_api_8.app.port.in.FindTaskByIdUseCase;
-import Maven.taskmaster_api_8.app.port.in.UpdateTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.CreateTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.DeleteTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindByProjectIdUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindTaskByIdUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.UpdateTaskUseCase;
 import Maven.taskmaster_api_8.domain.model.Task;
 import Maven.taskmaster_api_8.infra.in.web.dto.TaskResponse;
 import Maven.taskmaster_api_8.infra.in.web.mapper.TaskMapper;

@@ -7,13 +7,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
-
 public class ProjectEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   Long id;
+
+  @NotBlank
   String name;
 
   @OneToMany
@@ -56,5 +58,4 @@ public class ProjectEntity {
   public void setTasks(List<TaskEntity> tasks) {
     this.tasks = tasks;
   }
-
 }

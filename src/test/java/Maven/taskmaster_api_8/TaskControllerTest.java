@@ -15,11 +15,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import Maven.taskmaster_api_8.app.port.in.CreateTaskUseCase;
-import Maven.taskmaster_api_8.app.port.in.DeleteTaskUseCase;
-import Maven.taskmaster_api_8.app.port.in.FindByProjectIdUseCase;
-import Maven.taskmaster_api_8.app.port.in.FindTaskByIdUseCase;
-import Maven.taskmaster_api_8.app.port.in.UpdateTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.CreateTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.DeleteTaskUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindByProjectIdUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindTaskByIdUseCase;
+import Maven.taskmaster_api_8.app.port.in.taskUseCases.UpdateTaskUseCase;
 import Maven.taskmaster_api_8.domain.model.Project;
 import Maven.taskmaster_api_8.domain.model.Task;
 import Maven.taskmaster_api_8.infra.in.web.controller.TaskController;

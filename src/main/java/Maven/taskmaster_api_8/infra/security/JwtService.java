@@ -12,7 +12,7 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-  private static final String SECRET_KEY = "123456789123456789";
+  private static final String SECRET_KEY = "una-clave-secreta-mucho-mas-larga-y-seria-1234567890";
 
   private SecretKey getSigningKey() {
     return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());

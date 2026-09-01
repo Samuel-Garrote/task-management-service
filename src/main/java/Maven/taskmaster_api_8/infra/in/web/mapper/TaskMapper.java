@@ -8,7 +8,7 @@ import Maven.taskmaster_api_8.infra.in.web.dto.TaskResponse;
 @Component
 public class TaskMapper {
   public TaskResponse toResponse(Task task) {
-    TaskResponse response = new TaskResponse(task.getId(), task.getTitle(), null);
-    return response;
+    Long projectId = task.getProject() != null ? task.getProject().getId() : null;
+    return new TaskResponse(task.getId(), task.getTitle(), projectId);
   }
 }
