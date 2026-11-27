@@ -15,7 +15,7 @@ A RESTful task management API built with Spring Boot 4, following hexagonal arch
 
 - **Java 21**
 - **Spring Boot 4** (Spring Framework 7)
-- **Spring Data JPA** + H2 (in-memory database)
+- **Spring Data JPA** + PostgreSQL
 - **Spring Security** + JWT (jjwt)
 - **Apache Kafka** (Spring for Apache Kafka)
 - **JUnit 5 / Mockito / AssertJ**
@@ -53,18 +53,15 @@ config/ → Security and Kafka configuration
 ## Running Locally
 
 ```bash
-mvn clean package
-docker build -t task-management-service .
-docker run -p 8080:8080 task-management-service
+docker compose up -d   # PostgreSQL + Kafka
+mvn spring-boot:run
 ```
 
-The API will be available at `http://localhost:8080`.
+The API will be available at `http://localhost:8080`. Database connection is read from the `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` environment variables (defaults: `localhost:5432`, database/user/password `taskmaster`).
 
 ## Live Demo
 
-Deployed on AWS EC2 using Docker. All `/tasks/**` endpoints require JWT authentication.
-
-> Note: uses an in-memory H2 database, so data resets on container restart.
+Deployed on Railway using Docker, with a managed PostgreSQL database. All endpoints except `/auth/**` require JWT authentication.
 
 ## Testing
 
