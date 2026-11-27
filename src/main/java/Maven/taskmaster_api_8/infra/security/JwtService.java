@@ -4,6 +4,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -12,10 +13,14 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-  private static final String SECRET_KEY = "una-clave-secreta-mucho-mas-larga-y-seria-1234567890";
+  private final String secretKey;
+
+  JwtService(@Value("${app.jwt.secret}") String secretKey) {
+    this.secretKey = secretKey;
+  }
 
   private SecretKey getSigningKey() {
-    return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
+    return Keys.hmacShaKeyFor(secretKey.getBytes());
   }
 
   public String generateToken(String username) {
