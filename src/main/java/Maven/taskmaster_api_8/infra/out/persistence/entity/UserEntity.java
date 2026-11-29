@@ -5,6 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+/** Entidad JPA de usuario. */
 @Entity
 public class UserEntity {
   @Id

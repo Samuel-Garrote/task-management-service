@@ -11,6 +11,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
+/** Genera y valida los tokens JWT firmados con la clave de la aplicación. */
 @Service
 public class JwtService {
   private final String secretKey;
@@ -23,6 +24,7 @@ public class JwtService {
     return Keys.hmacShaKeyFor(secretKey.getBytes());
   }
 
+  /** Emite un token con el nombre de usuario como sujeto y una hora de validez. */
   public String generateToken(String username) {
 
     long expirationMs = 1000 * 60 * 60;
@@ -35,6 +37,7 @@ public class JwtService {
         .compact();
   }
 
+  /** Verifica la firma y devuelve el sujeto del token. */
   public String extractUsername(String token) {
     Claims claims = Jwts.parser()
         .verifyWith(getSigningKey()).build()
@@ -49,6 +52,7 @@ public class JwtService {
     return claims.getExpiration().before(new Date());
   }
 
+  /** Indica si el token pertenece al usuario y no ha caducado. */
   public boolean isTokenValid(String token, String username) {
     String extractedUsername = extractUsername(token);
     return extractedUsername.equals(username) && !isTokenExpired(token);

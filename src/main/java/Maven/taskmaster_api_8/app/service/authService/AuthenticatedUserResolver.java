@@ -6,6 +6,7 @@ import Maven.taskmaster_api_8.app.exception.UnauthorizedException;
 import Maven.taskmaster_api_8.app.port.out.UserRepositoryPort;
 import Maven.taskmaster_api_8.domain.model.User;
 
+/** Convierte la identidad del token en el identificador del propietario. */
 @Component
 public class AuthenticatedUserResolver {
   private final UserRepositoryPort userRepositoryPort;
@@ -14,7 +15,7 @@ public class AuthenticatedUserResolver {
     this.userRepositoryPort = userRepositoryPort;
   }
 
-  // Un token firmado puede pertenecer a una cuenta que ya no existe
+  /** @throws UnauthorizedException si la cuenta del token ya no existe */
   public Long resolveId(String username) {
     return userRepositoryPort.findByUsername(username)
         .map(User::getId)

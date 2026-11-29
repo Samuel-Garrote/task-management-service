@@ -10,6 +10,7 @@ import Maven.taskmaster_api_8.app.port.out.ProjectRepositoryPort;
 import Maven.taskmaster_api_8.app.service.authService.AuthenticatedUserResolver;
 import Maven.taskmaster_api_8.domain.model.Project;
 
+/** Gestiona los proyectos del usuario autenticado. */
 @Service
 public class ProjectService implements CreateProjectUseCase, FindAllProjectsUseCase {
   private final ProjectRepositoryPort projectRepositoryPort;
@@ -20,6 +21,7 @@ public class ProjectService implements CreateProjectUseCase, FindAllProjectsUseC
     this.userResolver = userResolver;
   }
 
+  /** Crea un proyecto y lo asigna al usuario del token; ignora cualquier identificador recibido. */
   @Override
   public Project createProject(Project project, String username) {
     project.setId(null);
@@ -27,6 +29,7 @@ public class ProjectService implements CreateProjectUseCase, FindAllProjectsUseC
     return projectRepositoryPort.save(project);
   }
 
+  /** Devuelve únicamente los proyectos del usuario. */
   @Override
   public List<Project> findAllProjects(String username) {
     return projectRepositoryPort.findByOwnerId(userResolver.resolveId(username));

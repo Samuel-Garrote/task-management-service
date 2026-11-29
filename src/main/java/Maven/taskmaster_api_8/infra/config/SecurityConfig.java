@@ -20,6 +20,7 @@ import Maven.taskmaster_api_8.infra.security.JwtAuthFilter;
 
 import jakarta.servlet.DispatcherType;
 
+/** Configura la seguridad sin estado, los orígenes permitidos y las rutas públicas. */
 @Configuration
 public class SecurityConfig {
 
@@ -29,11 +30,13 @@ public class SecurityConfig {
     this.jwtAuthFilter = jwtAuthFilter;
   }
 
+  /** Codificador de contraseñas BCrypt. */
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
   }
 
+  /** Admite solo el cliente local y el publicado en Vercel. */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
@@ -48,6 +51,7 @@ public class SecurityConfig {
     return source;
   }
 
+  /** Exige un token en todas las rutas salvo registro e inicio de sesión. */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http
@@ -55,8 +59,9 @@ public class SecurityConfig {
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            auth -> auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll().requestMatchers("/auth/register", "/auth/login").permitAll().anyRequest()
-                .authenticated())
+            auth -> auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/auth/register", "/auth/login").permitAll()
+                .anyRequest().authenticated())
         // Sin identidad válida se responde 401; el 403 queda reservado a una denegación de permisos
         .exceptionHandling(
             handling -> handling.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

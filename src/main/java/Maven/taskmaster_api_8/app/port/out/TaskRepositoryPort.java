@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import Maven.taskmaster_api_8.domain.model.Task;
 
+/** Puerto de salida para la persistencia de tareas. */
 public interface TaskRepositoryPort {
   Task save(Task task);
 

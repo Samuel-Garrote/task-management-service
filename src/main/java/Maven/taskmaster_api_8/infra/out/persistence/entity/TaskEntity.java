@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 
+/** Entidad JPA de tarea; posee la clave ajena del proyecto. */
 @Entity
 public class TaskEntity {
   @Id

@@ -4,16 +4,17 @@ A RESTful task management API built with Spring Boot 4, following hexagonal arch
 
 ## Features
 
-- **CRUD operations** for tasks and projects, with relationships between them
+- **Task CRUD** and project creation and listing, with relationships between them
+- **Per-user ownership** — users only access their own projects and tasks; foreign resources return 404
 - **Hexagonal architecture** — clear separation between domain, application, and infrastructure layers
 - **JWT authentication** — user registration, login, and protected endpoints
-- **Event-driven messaging** — publishes `TaskCreatedEvent` to Kafka on task creation, with a dedicated consumer and dead-letter queue (DLQ) error handling
-- **Input validation** with descriptive error responses via a global exception handler
-- **Unit and integration tests** — service layer tested with JUnit 5 and Mockito, controller layer tested with MockMvc
+- **Event-driven messaging** — publishes `TaskCreatedEvent` to Kafka on task creation, with a dedicated consumer, retries and a dead-letter topic (`task-created-dlt`) that also receives malformed messages
+- **Input validation** with consistent error responses (400, 401, 404, 409) via a global exception handler
+- **Unit and integration tests** — service layer tested with JUnit 5 and Mockito, controller layer tested with MockMvc, and the API tested with the security filters enabled
 
 ## Tech Stack
 
-- **Java 21**
+- **Java 17** (language level), running on a Java 21 image
 - **Spring Boot 4** (Spring Framework 7)
 - **Spring Data JPA** + PostgreSQL
 - **Spring Security** + JWT (jjwt)
@@ -44,6 +45,8 @@ config/ → Security and Kafka configuration
 |--------|------------------------|-------------------------------|----------------|
 | POST   | `/auth/register`       | Register a new user           | No             |
 | POST   | `/auth/login`          | Authenticate and get a JWT    | No             |
+| POST   | `/projects`             | Create a project              | Yes            |
+| GET    | `/projects`             | List your projects            | Yes            |
 | POST   | `/tasks`                | Create a task                 | Yes            |
 | GET    | `/tasks/{id}`           | Get a task by ID              | Yes            |
 | PUT    | `/tasks/{id}`           | Update a task                 | Yes            |
@@ -59,6 +62,8 @@ mvn spring-boot:run
 
 The API will be available at `http://localhost:8080`. Database connection is read from the `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` environment variables (defaults: `localhost:5432`, database/user/password `taskmaster`).
 
+Set `JWT_SECRET` in any deployed environment. Set `KAFKA_ENABLED=false` when no broker is available: tasks are still stored, but no event is published.
+
 ## Live Demo
 
 Deployed on Railway using Docker, with a managed PostgreSQL database. All endpoints except `/auth/**` require JWT authentication.
@@ -69,4 +74,4 @@ Deployed on Railway using Docker, with a managed PostgreSQL database. All endpoi
 mvn test
 ```
 
-Covers the service layer (business logic, mocked repository/Kafka producer) and the controller layer (HTTP status codes, request validation).
+32 tests cover the service layer, the controller layer and the full API with active security filters (authentication, ownership and validation).

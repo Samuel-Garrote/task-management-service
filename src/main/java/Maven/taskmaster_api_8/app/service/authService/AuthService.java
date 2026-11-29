@@ -13,6 +13,7 @@ import Maven.taskmaster_api_8.infra.in.web.dto.RegisterRequest;
 import Maven.taskmaster_api_8.infra.in.web.dto.RegisterResponse;
 import Maven.taskmaster_api_8.infra.security.JwtService;
 
+/** Registro e inicio de sesión de usuarios. */
 @Service
 public class AuthService {
   private static final String BAD_CREDENTIALS = "Incorrect username or password";
@@ -27,6 +28,11 @@ public class AuthService {
     this.passwordEncoder = passwordEncoder;
   }
 
+  /**
+   * Registra un usuario y guarda la contraseña cifrada con BCrypt.
+   * 
+   * @throws ConflictException si el nombre ya está en uso
+   */
   public RegisterResponse register(RegisterRequest request) {
     if (userRepositoryPort.findByUsername(request.username()).isPresent()) {
       throw new ConflictException("That username is already taken");
@@ -37,6 +43,12 @@ public class AuthService {
     return new RegisterResponse(savedUser.getId(), savedUser.getUsername());
   }
 
+  /**
+   * Comprueba las credenciales y emite un JWT. El mensaje de error es el mismo para usuario
+   * inexistente y contraseña incorrecta, para no revelar qué cuentas existen.
+   * 
+   * @throws UnauthorizedException si las credenciales no son válidas
+   */
   public LoginResponse login(LoginRequest request) {
     User user = userRepositoryPort.findByUsername(request.username())
         .orElseThrow(() -> new UnauthorizedException(BAD_CREDENTIALS));

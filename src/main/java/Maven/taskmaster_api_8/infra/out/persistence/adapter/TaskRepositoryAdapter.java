@@ -11,6 +11,7 @@ import Maven.taskmaster_api_8.infra.out.persistence.entity.TaskEntity;
 import Maven.taskmaster_api_8.infra.out.persistence.entityMapper.TaskEntityMapper;
 import Maven.taskmaster_api_8.infra.out.persistence.repo.TaskRepository;
 
+/** Implementa el puerto de tareas con Spring Data JPA. */
 @Component
 public class TaskRepositoryAdapter implements TaskRepositoryPort {
   private final TaskRepository taskRepository;

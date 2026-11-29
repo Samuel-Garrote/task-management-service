@@ -14,6 +14,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Lee el token de la cabecera Authorization y establece la identidad de la petición. */
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
   private final JwtService jwtService;
@@ -22,6 +23,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     this.jwtService = jwtService;
   }
 
+  /**
+   * Deja continuar la petición sin identidad cuando no hay token o no es válido; la
+   * configuración de seguridad decide entonces si la ruta puede atenderse.
+   */
   @Override
   protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
       @NonNull FilterChain filterChain) throws ServletException, IOException {

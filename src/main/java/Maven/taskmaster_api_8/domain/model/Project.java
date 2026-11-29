@@ -2,6 +2,7 @@ package Maven.taskmaster_api_8.domain.model;
 
 import java.util.List;
 
+/** Proyecto del dominio, con el identificador de su propietario. */
 public class Project {
   private Long id;
   private String name;

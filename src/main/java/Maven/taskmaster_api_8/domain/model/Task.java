@@ -1,5 +1,6 @@
 package Maven.taskmaster_api_8.domain.model;
 
+/** Tarea del dominio, asociada a un proyecto. */
 public class Task {
   String title;
   Long id;

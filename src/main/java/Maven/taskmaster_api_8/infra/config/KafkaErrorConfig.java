@@ -16,8 +16,10 @@ import org.springframework.util.backoff.FixedBackOff;
 
 import Maven.taskmaster_api_8.infra.in.web.dto.TaskCreatedEvent;
 
+/** Define los reintentos del consumidor y la derivación de mensajes fallidos al tópico DLT. */
 @Configuration
 public class KafkaErrorConfig {
+  /** Reintenta tres veces, con un segundo de espera, antes de derivar el mensaje. */
   @Bean
   public DefaultErrorHandler errorHandler(KafkaOperations<String, Object> KafkaOperations) {
     DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(KafkaOperations);
@@ -25,6 +27,7 @@ public class KafkaErrorConfig {
   }
 
   // Un mensaje que no se pudo deserializar se envía al DLT con sus bytes originales; los eventos, como JSON
+  /** Selecciona el serializador según el tipo de valor publicado. */
   @Bean
   public DefaultKafkaProducerFactoryCustomizer valueSerializerCustomizer() {
     return this::configureValueSerializer;

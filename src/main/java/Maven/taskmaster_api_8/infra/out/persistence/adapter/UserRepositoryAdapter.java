@@ -10,6 +10,7 @@ import Maven.taskmaster_api_8.infra.out.persistence.entity.UserEntity;
 import Maven.taskmaster_api_8.infra.out.persistence.entityMapper.UserEntityMapper;
 import Maven.taskmaster_api_8.infra.out.persistence.repo.UserRepository;
 
+/** Implementa el puerto de usuarios con Spring Data JPA. */
 @Component
 public class UserRepositoryAdapter implements UserRepositoryPort {
   private UserRepository userRepository;

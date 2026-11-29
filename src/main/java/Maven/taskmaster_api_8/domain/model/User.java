@@ -1,5 +1,6 @@
 package Maven.taskmaster_api_8.domain.model;
 
+/** Usuario del dominio; la contraseña se conserva cifrada. */
 public class User {
 
   Long id;

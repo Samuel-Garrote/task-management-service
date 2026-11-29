@@ -25,6 +25,7 @@ import Maven.taskmaster_api_8.infra.in.web.dto.TaskResponse;
 import Maven.taskmaster_api_8.infra.in.web.mapper.TaskMapper;
 import jakarta.validation.Valid;
 
+/** API REST de tareas. La identidad del token se traslada a cada caso de uso. */
 @RestController
 @RequestMapping("/tasks")
 public class TaskController {
@@ -46,12 +47,14 @@ public class TaskController {
     this.taskMapper = taskMapper;
   }
 
+  /** Crea una tarea; el identificador lo asigna la base de datos. */
   @PostMapping()
   public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody TaskRequest request, Principal principal) {
     Task createTask = createTaskUseCase.createTask(request.title(), request.project().id(), principal.getName());
     return ResponseEntity.ok(taskMapper.toResponse(createTask));
   }
 
+  /** Devuelve la tarea o 404 si no existe o es ajena. */
   @GetMapping("/{id}")
   public ResponseEntity<TaskResponse> findById(@PathVariable Long id, Principal principal) {
     Optional<Task> taskFound = findTaskByIdUseCase.findTaskById(id, principal.getName());
@@ -63,6 +66,7 @@ public class TaskController {
     }
   }
 
+  /** Actualiza el título y el proyecto de una tarea propia. */
   @PutMapping("/{id}")
   public ResponseEntity<TaskResponse> updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequest request,
       Principal principal) {
@@ -71,12 +75,14 @@ public class TaskController {
     return ResponseEntity.ok(taskMapper.toResponse(updatedTask));
   }
 
+  /** Elimina una tarea propia y responde 204. */
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteTask(@PathVariable Long id, Principal principal) {
     deleteTaskUseCase.deleteTask(id, principal.getName());
     return ResponseEntity.noContent().build();
   }
 
+  /** Lista las tareas de un proyecto propio. */
   @GetMapping("/project/{projectId}")
   public ResponseEntity<List<TaskResponse>> findByProjectId(@PathVariable Long projectId, Principal principal) {
     List<TaskResponse> tasks = findByProjectIdUseCase.findByProjectId(projectId, principal.getName()).stream()

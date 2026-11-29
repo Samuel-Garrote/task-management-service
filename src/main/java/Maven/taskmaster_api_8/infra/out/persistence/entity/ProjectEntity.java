@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 
+/** Entidad JPA de proyecto: pertenece a un usuario y agrupa tareas. */
 @Entity
 public class ProjectEntity {
   @Id

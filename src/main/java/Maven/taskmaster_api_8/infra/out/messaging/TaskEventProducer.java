@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import Maven.taskmaster_api_8.infra.in.web.dto.TaskCreatedEvent;
 
+/** Publica en Kafka los eventos de creación de tareas. */
 @Component
 public class TaskEventProducer {
   private static final Logger log = LoggerFactory.getLogger(TaskEventProducer.class);
@@ -21,6 +22,7 @@ public class TaskEventProducer {
     this.kafkaEnabled = kafkaEnabled;
   }
 
+  /** Envía el evento al tópico task-created, salvo que Kafka esté desactivado. */
   public void publishTaskCreated(TaskCreatedEvent event) {
     // Sin broker disponible (p. ej. en Railway) no se intenta enviar: evita que la petición espere al timeout de Kafka
     if (!kafkaEnabled) {

@@ -12,6 +12,7 @@ import Maven.taskmaster_api_8.infra.out.persistence.entityMapper.ProjectEntityMa
 import Maven.taskmaster_api_8.infra.out.persistence.repo.ProjectRepository;
 import Maven.taskmaster_api_8.infra.out.persistence.repo.UserRepository;
 
+/** Implementa el puerto de proyectos con Spring Data JPA. */
 @Component
 public class ProjectRepositoryAdapter implements ProjectRepositoryPort {
   private ProjectRepository projectRepository;
@@ -25,6 +26,7 @@ public class ProjectRepositoryAdapter implements ProjectRepositoryPort {
     this.userRepository = userRepository;
   }
 
+  /** Guarda el proyecto y enlaza su propietario. */
   @Override
   public Project save(Project project) {
     ProjectEntity entity = projectEntityMapper.toEntity(project);
