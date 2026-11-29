@@ -1,6 +1,7 @@
 package Maven.taskmaster_api_8.infra.out.persistence.adapter;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
@@ -36,8 +37,14 @@ public class ProjectRepositoryAdapter implements ProjectRepositoryPort {
   }
 
   @Override
-  public List<Project> findAll() {
-    return projectRepository.findAll().stream()
+  public Optional<Project> findByIdAndOwnerId(Long id, Long ownerId) {
+    return projectRepository.findByIdAndOwnerId(id, ownerId)
+        .map(entity -> projectEntityMapper.toDomain(entity));
+  }
+
+  @Override
+  public List<Project> findByOwnerId(Long ownerId) {
+    return projectRepository.findByOwnerId(ownerId).stream()
         .map(entity -> projectEntityMapper.toDomain(entity))
         .toList();
   }

@@ -1,5 +1,6 @@
 package Maven.taskmaster_api_8.infra.in.web.controller;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,7 @@ import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindByProjectIdUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindTaskByIdUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.UpdateTaskUseCase;
 import Maven.taskmaster_api_8.domain.model.Task;
+import Maven.taskmaster_api_8.infra.in.web.dto.TaskRequest;
 import Maven.taskmaster_api_8.infra.in.web.dto.TaskResponse;
 import Maven.taskmaster_api_8.infra.in.web.mapper.TaskMapper;
 import jakarta.validation.Valid;
@@ -45,14 +47,14 @@ public class TaskController {
   }
 
   @PostMapping()
-  public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody Task task) {
-    Task createTask = createTaskUseCase.createTask(task);
+  public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody TaskRequest request, Principal principal) {
+    Task createTask = createTaskUseCase.createTask(request.title(), request.project().id(), principal.getName());
     return ResponseEntity.ok(taskMapper.toResponse(createTask));
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<TaskResponse> findById(@PathVariable Long id) {
-    Optional<Task> taskFound = findTaskByIdUseCase.findTaskById(id);
+  public ResponseEntity<TaskResponse> findById(@PathVariable Long id, Principal principal) {
+    Optional<Task> taskFound = findTaskByIdUseCase.findTaskById(id, principal.getName());
 
     if (taskFound.isPresent()) {
       return ResponseEntity.ok(taskMapper.toResponse(taskFound.get()));
@@ -62,20 +64,22 @@ public class TaskController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<TaskResponse> updateTask(@PathVariable Long id, @Valid @RequestBody Task task) {
-    Task updatedTask = updateTaskUseCase.updateTask(id, task);
+  public ResponseEntity<TaskResponse> updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequest request,
+      Principal principal) {
+    Task updatedTask = updateTaskUseCase.updateTask(id, request.title(), request.project().id(),
+        principal.getName());
     return ResponseEntity.ok(taskMapper.toResponse(updatedTask));
   }
 
   @DeleteMapping("/{id}")
-  public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-    deleteTaskUseCase.deleteTask(id);
+  public ResponseEntity<Void> deleteTask(@PathVariable Long id, Principal principal) {
+    deleteTaskUseCase.deleteTask(id, principal.getName());
     return ResponseEntity.noContent().build();
   }
 
   @GetMapping("/project/{projectId}")
-  public ResponseEntity<List<TaskResponse>> findByProjectId(@PathVariable Long projectId) {
-    List<TaskResponse> tasks = findByProjectIdUseCase.findByProjectId(projectId).stream()
+  public ResponseEntity<List<TaskResponse>> findByProjectId(@PathVariable Long projectId, Principal principal) {
+    List<TaskResponse> tasks = findByProjectIdUseCase.findByProjectId(projectId, principal.getName()).stream()
         .map(task -> taskMapper.toResponse(task))
         .toList();
     return ResponseEntity.ok(tasks);

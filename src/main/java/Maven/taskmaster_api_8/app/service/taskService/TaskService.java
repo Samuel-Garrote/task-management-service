@@ -7,34 +7,44 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import Maven.taskmaster_api_8.app.exception.ResourceNotFoundException;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.CreateTaskUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.DeleteTaskUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindByProjectIdUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.FindTaskByIdUseCase;
 import Maven.taskmaster_api_8.app.port.in.taskUseCases.UpdateTaskUseCase;
+import Maven.taskmaster_api_8.app.port.out.ProjectRepositoryPort;
 import Maven.taskmaster_api_8.app.port.out.TaskRepositoryPort;
+import Maven.taskmaster_api_8.app.service.authService.AuthenticatedUserResolver;
+import Maven.taskmaster_api_8.domain.model.Project;
 import Maven.taskmaster_api_8.domain.model.Task;
 import Maven.taskmaster_api_8.infra.in.web.dto.TaskCreatedEvent;
 import Maven.taskmaster_api_8.infra.out.messaging.TaskEventProducer;
 
+// Los recursos ajenos se tratan como inexistentes para no revelar sus identificadores
 @Service
 public class TaskService
     implements CreateTaskUseCase, FindByProjectIdUseCase, FindTaskByIdUseCase, DeleteTaskUseCase,
     UpdateTaskUseCase {
-
   private static final Logger log = LoggerFactory.getLogger(TaskService.class);
 
   private final TaskRepositoryPort taskRepositoryPort;
+  private final ProjectRepositoryPort projectRepositoryPort;
+  private final AuthenticatedUserResolver userResolver;
   private final TaskEventProducer taskEventProducer;
 
-  TaskService(TaskRepositoryPort taskRepositoryPort, TaskEventProducer taskEventProducer) {
+  public TaskService(TaskRepositoryPort taskRepositoryPort, ProjectRepositoryPort projectRepositoryPort,
+      AuthenticatedUserResolver userResolver, TaskEventProducer taskEventProducer) {
     this.taskRepositoryPort = taskRepositoryPort;
+    this.projectRepositoryPort = projectRepositoryPort;
+    this.userResolver = userResolver;
     this.taskEventProducer = taskEventProducer;
   }
 
   @Override
-  public Task createTask(Task task) {
-    Task savedTask = taskRepositoryPort.save(task);
+  public Task createTask(String title, Long projectId, String username) {
+    Project project = findOwnedProject(projectId, userResolver.resolveId(username));
+    Task savedTask = taskRepositoryPort.save(new Task(null, title, project));
 
     try {
       taskEventProducer.publishTaskCreated(new TaskCreatedEvent(savedTask.getId(), savedTask.getTitle()));
@@ -46,22 +56,38 @@ public class TaskService
   }
 
   @Override
-  public Task updateTask(Long id, Task task) {
-    return taskRepositoryPort.updateTask(id, task);
+  public Task updateTask(Long id, String title, Long projectId, String username) {
+    Long ownerId = userResolver.resolveId(username);
+    Task task = findOwnedTask(id, ownerId);
+    task.setTitle(title);
+    task.setProject(findOwnedProject(projectId, ownerId));
+    return taskRepositoryPort.save(task);
   }
 
   @Override
-  public Optional<Task> findTaskById(Long id) {
-    return taskRepositoryPort.findTaskById(id);
+  public Optional<Task> findTaskById(Long id, String username) {
+    return taskRepositoryPort.findByIdAndOwnerId(id, userResolver.resolveId(username));
   }
 
   @Override
-  public void deleteTask(Long id) {
-    taskRepositoryPort.deleteTask(id);
+  public void deleteTask(Long id, String username) {
+    Task task = findOwnedTask(id, userResolver.resolveId(username));
+    taskRepositoryPort.deleteTask(task.getId());
   }
 
   @Override
-  public List<Task> findByProjectId(Long id) {
-    return taskRepositoryPort.findByProjectId(id);
+  public List<Task> findByProjectId(Long projectId, String username) {
+    Project project = findOwnedProject(projectId, userResolver.resolveId(username));
+    return taskRepositoryPort.findByProjectId(project.getId());
+  }
+
+  private Project findOwnedProject(Long projectId, Long ownerId) {
+    return projectRepositoryPort.findByIdAndOwnerId(projectId, ownerId)
+        .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
+  }
+
+  private Task findOwnedTask(Long id, Long ownerId) {
+    return taskRepositoryPort.findByIdAndOwnerId(id, ownerId)
+        .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
   }
 }

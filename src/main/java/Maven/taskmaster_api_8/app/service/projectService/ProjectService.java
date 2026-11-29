@@ -7,32 +7,28 @@ import org.springframework.stereotype.Service;
 import Maven.taskmaster_api_8.app.port.in.projectUseCases.CreateProjectUseCase;
 import Maven.taskmaster_api_8.app.port.in.projectUseCases.FindAllProjectsUseCase;
 import Maven.taskmaster_api_8.app.port.out.ProjectRepositoryPort;
-import Maven.taskmaster_api_8.app.port.out.UserRepositoryPort;
+import Maven.taskmaster_api_8.app.service.authService.AuthenticatedUserResolver;
 import Maven.taskmaster_api_8.domain.model.Project;
-import Maven.taskmaster_api_8.domain.model.User;
 
 @Service
 public class ProjectService implements CreateProjectUseCase, FindAllProjectsUseCase {
   private final ProjectRepositoryPort projectRepositoryPort;
-  private final UserRepositoryPort userRepositoryPort;
+  private final AuthenticatedUserResolver userResolver;
 
-  ProjectService(ProjectRepositoryPort projectRepositoryPort, UserRepositoryPort userRepositoryPort) {
+  public ProjectService(ProjectRepositoryPort projectRepositoryPort, AuthenticatedUserResolver userResolver) {
     this.projectRepositoryPort = projectRepositoryPort;
-    this.userRepositoryPort = userRepositoryPort;
+    this.userResolver = userResolver;
   }
 
   @Override
   public Project createProject(Project project, String username) {
-    User owner = userRepositoryPort.findByUsername(username)
-        .orElseThrow(() -> new IllegalArgumentException("User doesnt exist"));
-
     project.setId(null);
-    project.setOwnerId(owner.getId());
+    project.setOwnerId(userResolver.resolveId(username));
     return projectRepositoryPort.save(project);
   }
 
   @Override
-  public List<Project> findAllProjects() {
-    return projectRepositoryPort.findAll();
+  public List<Project> findAllProjects(String username) {
+    return projectRepositoryPort.findByOwnerId(userResolver.resolveId(username));
   }
 }

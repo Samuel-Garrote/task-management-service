@@ -29,32 +29,13 @@ public class TaskRepositoryAdapter implements TaskRepositoryPort {
   }
 
   @Override
-  public Task createTask(Task task) {
-    TaskEntity entity = taskEntityMapper.toEntity(task);
-    TaskEntity savedEntity = taskRepository.save(entity);
-
-    return taskEntityMapper.toDomain(savedEntity);
-  }
-
-  @Override
-  public Task updateTask(Long id, Task task) {
-    task.setId(id);
-
-    TaskEntity entity = taskEntityMapper.toEntity(task);
-    TaskEntity savedEntity = taskRepository.save(entity);
-
-    return taskEntityMapper.toDomain(savedEntity);
-  }
-
-  @Override
-  public Optional<Task> findTaskById(Long id) {
-    return taskRepository.findById(id)
+  public Optional<Task> findByIdAndOwnerId(Long id, Long ownerId) {
+    return taskRepository.findByIdAndProjectEntityOwnerId(id, ownerId)
         .map(entity -> taskEntityMapper.toDomain(entity));
   }
 
   @Override
   public List<Task> findByProjectId(Long projectId) {
-
     return taskRepository.findByProjectEntityId(projectId).stream()
         .map(e -> taskEntityMapper.toDomain(e))
         .toList();
