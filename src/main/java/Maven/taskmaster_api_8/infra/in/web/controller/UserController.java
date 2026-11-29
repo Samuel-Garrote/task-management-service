@@ -11,6 +11,7 @@ import Maven.taskmaster_api_8.infra.in.web.dto.LoginRequest;
 import Maven.taskmaster_api_8.infra.in.web.dto.LoginResponse;
 import Maven.taskmaster_api_8.infra.in.web.dto.RegisterRequest;
 import Maven.taskmaster_api_8.infra.in.web.dto.RegisterResponse;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,12 +24,12 @@ public class UserController {
   }
 
   @PostMapping("/register")
-  public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
+  public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
     return ResponseEntity.ok(authService.register(request));
   }
 
   @PostMapping("/login")
-  public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+  public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
     return ResponseEntity.ok(authService.login(request));
   }
 }

@@ -1,9 +1,6 @@
 package Maven.taskmaster_api_8.domain.model;
 
-import jakarta.validation.constraints.NotBlank;
-
 public class Task {
-  @NotBlank
   String title;
   Long id;
   private Project project;

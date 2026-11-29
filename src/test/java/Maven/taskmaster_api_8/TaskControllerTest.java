@@ -29,68 +29,45 @@ import Maven.taskmaster_api_8.infra.security.JwtService;
 
 @WebMvcTest(TaskController.class)
 @AutoConfigureMockMvc(addFilters = false)
-
 public class TaskControllerTest {
   @Autowired
   MockMvc mockMvc;
-
   @MockitoBean
   JwtService jwtService;
-
   @MockitoBean
   private CreateTaskUseCase createTaskUseCase;
-
   @MockitoBean
   private FindTaskByIdUseCase findTaskByIdUseCase;
-
   @MockitoBean
   private UpdateTaskUseCase updateTaskUseCase;
-
   @MockitoBean
   private DeleteTaskUseCase deleteTaskUseCase;
-
   @MockitoBean
   private FindByProjectIdUseCase findByProjectIdUseCase;
-
   @MockitoBean
   private TaskMapper taskMapper;
 
   @Test
-
   void shouldCreateTaskAndReturn200() throws Exception {
-
-    // Arrange
     Project project = new Project(1L, "project", new ArrayList<>());
     Task savedTask = new Task(1L, "task1", project);
-    TaskResponse response = new TaskResponse(1L, "task1", 1L);
 
-    when(createTaskUseCase.createTask(any(Task.class))).thenReturn(savedTask);
-    when(taskMapper.toResponse(savedTask)).thenReturn(response);
+    when(createTaskUseCase.createTask("task1", 1L, "ana")).thenReturn(savedTask);
+    when(taskMapper.toResponse(savedTask)).thenReturn(new TaskResponse(1L, "task1", 1L));
 
-    String requestBody = """
-        {
-        "title":"task1"
-        }
-        """;
-
-    // Act and Assert
-    mockMvc.perform(post("/tasks").contentType(MediaType.APPLICATION_JSON).content(requestBody))
-
+    mockMvc.perform(post("/tasks").principal(() -> "ana").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"title\":\"task1\",\"project\":{\"id\":1}}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(1L))
         .andExpect(jsonPath("$.title").value("task1"));
   }
 
   @Test
-
   void shouldReturn400WhenTitleIsBlank() throws Exception {
-    String requestBody = """
-            {
-        "title":""
-            }
-            """;
-    mockMvc.perform(post("/tasks").contentType(MediaType.APPLICATION_JSON).content(requestBody))
-
-        .andExpect(status().isBadRequest());
+    mockMvc.perform(post("/tasks").principal(() -> "ana").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"title\":\"\",\"project\":{\"id\":1}}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors.title").exists());
+    verify(createTaskUseCase, never()).createTask(any(), any(), any());
   }
 }

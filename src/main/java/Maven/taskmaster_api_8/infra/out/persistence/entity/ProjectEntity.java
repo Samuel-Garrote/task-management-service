@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 
@@ -18,7 +20,11 @@ public class ProjectEntity {
   @NotBlank
   String name;
 
-  @OneToMany
+  @ManyToOne
+  @JoinColumn(name = "owner_id")
+  private UserEntity owner;
+
+  @OneToMany(mappedBy = "projectEntity")
   List<TaskEntity> tasks;
 
   public ProjectEntity() {
@@ -43,6 +49,10 @@ public class ProjectEntity {
     return name;
   }
 
+  public UserEntity getOwner() {
+    return owner;
+  }
+
   public List<TaskEntity> getTasks() {
     return tasks;
   }
@@ -53,6 +63,10 @@ public class ProjectEntity {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public void setOwner(UserEntity owner) {
+    this.owner = owner;
   }
 
   public void setTasks(List<TaskEntity> tasks) {

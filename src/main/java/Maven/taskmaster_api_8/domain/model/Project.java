@@ -5,6 +5,7 @@ import java.util.List;
 public class Project {
   private Long id;
   private String name;
+  private Long ownerId;
   private List<Task> tasks;
 
   public Project() {
@@ -24,6 +25,10 @@ public class Project {
     return name;
   }
 
+  public Long getOwnerId() {
+    return ownerId;
+  }
+
   public List<Task> getTasks() {
     return tasks;
   }
@@ -34,6 +39,10 @@ public class Project {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public void setOwnerId(Long ownerId) {
+    this.ownerId = ownerId;
   }
 
   public void setTasks(List<Task> tasks) {
