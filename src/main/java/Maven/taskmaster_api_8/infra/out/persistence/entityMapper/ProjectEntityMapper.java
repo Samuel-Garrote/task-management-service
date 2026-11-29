@@ -12,6 +12,10 @@ public class ProjectEntityMapper {
   }
 
   public Project toDomain(ProjectEntity projectEntity) {
-    return new Project(projectEntity.getId(), projectEntity.getName(), null);
+    Project project = new Project(projectEntity.getId(), projectEntity.getName(), null);
+    if (projectEntity.getOwner() != null) {
+      project.setOwnerId(projectEntity.getOwner().getId());
+    }
+    return project;
   }
 }

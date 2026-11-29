@@ -1,5 +1,6 @@
 package Maven.taskmaster_api_8.infra.in.web.controller;
 
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -31,8 +32,9 @@ public class ProjectController {
   }
 
   @PostMapping
-  public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody Project project) {
-    Project createdProject = createProjectUseCase.createProject(project);
+  public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody Project project,
+      Principal principal) {
+    Project createdProject = createProjectUseCase.createProject(project, principal.getName());
     return ResponseEntity.ok(projectMapper.toResponse(createdProject));
   }
 
